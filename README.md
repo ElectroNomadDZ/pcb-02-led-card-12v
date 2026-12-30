@@ -17,45 +17,19 @@ A microcontroller pin cannot power a 12 V LED strip directly: it only provides 5
 
 ## 2. My approach
 
-1. Draw the schematic and choose the component values
-2. Simulate the circuit to check that it works before designing the board
-3. Replace the simulation sources with real connectors and run the ERC
-4. Assign footprints, place the components and route the PCB
+1. Simulate the circuit to check that it works
+2. Draw the final schematic with real connectors and run the ERC
+3. Assign footprints
+4. Place the components and route the PCB
 5. Run the DRC and generate the Gerber files
 
-## 3. Schematic
-
-![Schematic](images/schematic.png)
-
-| Part | Value | Role |
-| :-- | :-- | :-- |
-| Q1 | AO3400A | Low-side switch for the LED strip (30 V, 5.7 A max) |
-| R1 | 100 Ω | Limits the gate current |
-| R2 | 10 kΩ | Pull-down: keeps the strip off when there is no signal |
-| C1 | 100 µF | Smooths the 12 V supply |
-| R3 | 2.2 kΩ | Limits the current in D1 |
-| D1 | LED | Power indicator |
-
-**Calculations**
-
-- Indicator LED current: (12 V - 2 V) / 2.2 kΩ ≈ 4.5 mA
-- Gate voltage: 5 V × 10 kΩ / (10 kΩ + 100 Ω) ≈ 4.95 V, enough to turn Q1 fully on
-
-**Connectors**
-
-| Connector | Pin 1 | Pin 2 |
-| :-- | :-- | :-- |
-| J1 (control) | SIG | GND |
-| J2 (power input) | +12V | GND |
-| J3 (LED strip) | LED+ | LED- |
-
-## 4. Simulation
+## 3. Simulation
 
 ### Test circuit
 
 ![Simulation circuit](images/simulation-schematic.png)
 
-The connectors are replaced by simulation parts:
+Before drawing the final schematic, I tested the principle with simulation parts:
 
 - **V2**: 12 V DC supply
 - **V1**: 0 / 5 V square wave, 100 Hz, which plays the role of the microcontroller
@@ -70,7 +44,7 @@ I ran a transient analysis over 30 ms with a 10 µs step. Q1 uses a simplified V
 - Gate (blue) at 0 V: the drain (red) stays at 12 V, so the MOSFET is **off**
 - Gate at about 4.95 V: the drain drops close to 0 V, so the MOSFET is **on**
 
-The gate voltage matches the calculated value.
+This matches the calculation: R1 and R2 form a divider, so the gate gets 5 V × 10 kΩ / (10 kΩ + 100 Ω) ≈ 4.95 V.
 
 ### Result 2: load current
 
@@ -88,7 +62,32 @@ The current appears negative only because of the orientation of R4 in the simula
 | 0 V | Off | 12 V | 0 A |
 | 5 V | On | ≈ 0 V | ≈ 1 A |
 
-The circuit switches the 1 A load as intended, so I moved on to the PCB.
+The circuit switches the 1 A load as intended, so I moved on to the final schematic.
+
+## 4. Schematic
+
+After the simulation, the test parts (V1, V2 and R4) are replaced by the real connectors J1, J2 and J3.
+
+![Schematic](images/schematic.png)
+
+| Part | Value | Role |
+| :-- | :-- | :-- |
+| Q1 | AO3400A | Low-side switch for the LED strip (30 V, 5.7 A max) |
+| R1 | 100 Ω | Limits the gate current |
+| R2 | 10 kΩ | Pull-down: keeps the strip off when there is no signal |
+| C1 | 100 µF | Smooths the 12 V supply |
+| R3 | 2.2 kΩ | Limits the current in D1 |
+| D1 | LED | Power indicator |
+
+**Indicator LED current:** (12 V - 2 V) / 2.2 kΩ ≈ 4.5 mA
+
+**Connectors**
+
+| Connector | Pin 1 | Pin 2 |
+| :-- | :-- | :-- |
+| J1 (control) | SIG | GND |
+| J2 (power input) | +12V | GND |
+| J3 (LED strip) | LED+ | LED- |
 
 ## 5. PCB layout
 
